@@ -733,8 +733,10 @@ kbd {
 .slot-ammo.low { color: #ff6d60; }
 .weapon-slot.active { border-color: rgba(98, 223, 238, 0.62); background: linear-gradient(180deg, rgba(98, 223, 238, 0.17), rgba(98, 223, 238, 0.045)); color: #f2fbfd; }
 .weapon-slot.active .slot-key { color: var(--orange-bright); border-color: var(--orange-bright); }
-.weapon-hints { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; color: #688493; font-size: 9px; white-space: nowrap; }
+.weapon-hints { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; row-gap: 4px; margin-top: 8px; color: #688493; font-size: 9px; white-space: nowrap; }
 .weapon-hints kbd { padding: 0 3px; font-size: 8px; }
+.weapon-hints b { margin-left: 2px; color: var(--orange-bright); font: 600 9px var(--mono); }
+.weapon-hints b.empty { color: var(--red); }
 
 /* ==========================================================================
    3. 主菜单
@@ -1414,6 +1416,7 @@ kbd {
 .touch-btn small { display: block; color: #9ab8c6; font: 600 8px var(--mono); }
 .touch-btn.active small { color: #fff3e6; }
 .touch-btn[disabled] { opacity: 0.4; }
+.touch-btn.empty { opacity: 0.42; }
 
 .touch-stick {
   position: absolute;
@@ -1472,6 +1475,29 @@ kbd {
 .touch-crouch { right: calc(206px + env(safe-area-inset-right, 0px)); bottom: calc(72px + env(safe-area-inset-bottom, 0px)); width: 58px; height: 34px; }
 .touch-switch { right: calc(204px + env(safe-area-inset-right, 0px)); bottom: calc(28px + env(safe-area-inset-bottom, 0px)); width: 62px; height: 38px; }
 .touch-switch small { font-size: 8px; }
+.touch-grenade {
+  right: calc(274px + env(safe-area-inset-right, 0px));
+  bottom: calc(79px + env(safe-area-inset-bottom, 0px));
+  width: 56px;
+  height: 42px;
+  border-color: rgba(255, 155, 98, 0.48);
+  font-size: 11px;
+}
+.touch-melee {
+  right: calc(272px + env(safe-area-inset-right, 0px));
+  bottom: calc(29px + env(safe-area-inset-bottom, 0px));
+  width: 60px;
+  height: 40px;
+  border-color: rgba(255, 190, 130, 0.48);
+  font-size: 11px;
+}
+.touch-grenade.active,
+.touch-melee.active {
+  border-color: var(--orange-bright);
+  background: rgba(255, 106, 42, 0.3);
+  color: #fff;
+  box-shadow: 0 0 18px rgba(255, 106, 42, 0.26);
+}
 .touch-aim {
   right: calc(119px + env(safe-area-inset-right, 0px));
   bottom: calc(24px + env(safe-area-inset-bottom, 0px));
@@ -1761,6 +1787,8 @@ kbd {
           <span><kbd>LMB</kbd> 射击</span>
           <span><kbd>RMB</kbd> 瞄准</span>
           <span><kbd>R</kbd> 换弹</span>
+          <span><kbd>F</kbd> 近战</span>
+          <span><kbd>G</kbd> 手雷 <b id="grenade-count">×2</b></span>
         </div>
       </aside>
 
@@ -1772,9 +1800,6 @@ kbd {
           <span>移动</span>
           <b id="touch-stick-knob"></b>
         </div>
-        <div class="touch-hints" aria-hidden="true">
-          <span>左侧移动</span><span>右侧滑动瞄准</span><span>推到底冲刺</span>
-        </div>
         <div class="touch-top-buttons">
           <button id="touch-fullscreen" class="touch-btn touch-top-btn" type="button">全屏</button>
           <button id="touch-pause" class="touch-btn touch-top-btn" type="button">暂停</button>
@@ -1783,6 +1808,8 @@ kbd {
         <button id="touch-crouch" class="touch-btn touch-small touch-crouch" type="button">蹲</button>
         <button id="touch-reload" class="touch-btn touch-small touch-reload" type="button">换弹</button>
         <button id="touch-switch" class="touch-btn touch-small touch-switch" type="button">换枪<small id="touch-slot">1/3</small></button>
+        <button id="touch-grenade" class="touch-btn touch-small touch-grenade" type="button">手雷<small id="touch-grenade-count">2</small></button>
+        <button id="touch-melee" class="touch-btn touch-small touch-melee" type="button">近战</button>
         <button id="touch-aim" class="touch-btn touch-aim" type="button"><b>◎</b><span>开镜</span></button>
         <button id="touch-fire" class="touch-btn touch-fire" type="button"><span>开火</span></button>
       </div>
@@ -1797,7 +1824,7 @@ kbd {
         <div class="brand-mini"><i></i><span>ZERO LINE <em>//</em> 零界狙击</span></div>
         <div class="menu-top-right">
           <span class="status-dot"></span> LOCAL BUILD READY
-          <span class="slash">/</span> v1.0.0
+          <span class="slash">/</span> v1.1.0
         </div>
       </header>
 
@@ -1810,7 +1837,7 @@ kbd {
           <div class="hero-en"><span>ZERO</span><i></i><span>LINE</span><small>雪线防线 · 单人行动</small></div>
           <p class="hero-copy">
             敌军正从四面山口压向 Z-07 雪线哨站。架好瞄准镜，听清脚步与枪声，
-            在无穷无尽的波次里守住最后一道防线。
+            在被围住时用 F 近战、G 手雷解围，守住最后一道防线。
           </p>
           <div class="hero-actions">
             <button id="start-btn" class="btn btn-primary" type="button">
@@ -1827,6 +1854,8 @@ kbd {
             <span><kbd>鼠标</kbd> 瞄准</span>
             <span><kbd>左键</kbd> 射击</span>
             <span><kbd>右键</kbd> 开镜</span>
+            <span><kbd>F</kbd> 近战</span>
+            <span><kbd>G</kbd> 手雷</span>
           </div>
           <div class="touch-menu-tip touch-only"><i></i>触屏模式 · 建议横屏并全屏游玩</div>
         </div>
@@ -1946,7 +1975,7 @@ kbd {
         <h2 id="help-title">活下来，再谈枪法。</h2>
         <div class="touch-help-note touch-only">
           <b>触屏操作</b>
-          <p>左下角摇杆移动，推到底自动冲刺；在画面空白处滑动来转动视角；右下角按钮分别为开火、开镜、换弹、换枪、跳跃和蹲下；右上角还可以暂停或全屏。开镜按钮点一下是开，再点一下是关。</p>
+          <p>左下角摇杆移动，推到底自动冲刺；在画面空白处滑动来转动视角；右下角按钮有开火、开镜、换弹、换枪、近战、手雷、跳跃和蹲下；右上角可以暂停或全屏。开镜按钮点一下是开，再点一下是关。</p>
         </div>
         <div class="help-grid">
           <section>
@@ -1967,6 +1996,8 @@ kbd {
               <li><div><kbd>R</kbd></div><span>换弹</span></li>
               <li><div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></div><span>切换主武器 / 步枪 / 手枪</span></li>
               <li><div><kbd>Q</kbd></div><span>切回上一把武器</span></li>
+              <li><div><kbd>F</kbd></div><span>近战刀击：近距离最多砍中两个敌人，没死会击退</span></li>
+              <li><div><kbd>G</kbd></div><span>投掷手雷：范围爆炸，每清一波 / 捡弹药箱都会补给</span></li>
             </ul>
           </section>
           <section>
@@ -1975,8 +2006,9 @@ kbd {
               <li><b>瞄准头部。</b>爆头伤害更高，霜隼 M24 可以一枪放倒大部分敌人。</li>
               <li><b>掩体比奔跑更有用。</b>低墙和集装箱能挡住子弹，但注意重装先锋会逼近。</li>
               <li><b>看敌人的面罩与暖光。</b>即将开火的敌人会短暂蓄力发光，趁这一瞬躲开。</li>
-              <li><b>补给靠打出来。</b>绿色医疗箱回血，橙色弹药箱补满全武器备弹。</li>
-              <li><b>连杀提高得分倍率。</b>每波结束有奖励并补充部分弹药。</li>
+              <li><b>被围住别硬拼。</b>按 F 用近战砍退贴身敌人，按 G 往敌群里丢手雷；爆炸半径很大。</li>
+              <li><b>补给靠打出来。</b>绿色医疗箱回血，橙色弹药箱补满备弹并 +1 手雷。</li>
+              <li><b>连杀提高得分倍率。</b>每波结束回血、补弹药并 +1 手雷。</li>
             </ul>
           </section>
         </div>
@@ -2470,6 +2502,32 @@ kbd {
       if (!this.ctx) return;
       this._noise({ dur: 0.035, vol: 0.13, filter: 'highpass', freq: 2300 });
       this._tone({ freq: 180, endFreq: 110, dur: 0.04, type: 'square', vol: 0.035 });
+    }
+
+    melee() {
+      if (!this.ctx) return;
+      this._noise({ dur: 0.18, vol: 0.22, filter: 'bandpass', freq: 620, endFreq: 2300, q: 1.3, attack: 0.025 });
+      this._tone({ freq: 310, endFreq: 150, dur: 0.13, type: 'triangle', vol: 0.07 });
+    }
+
+    grenadeThrow() {
+      if (!this.ctx) return;
+      this._noise({ dur: 0.12, vol: 0.16, filter: 'bandpass', freq: 700, endFreq: 1700, q: 1.1, attack: 0.02 });
+      this._tone({ freq: 230, endFreq: 430, dur: 0.15, type: 'triangle', vol: 0.055 });
+    }
+
+    grenadeTick() {
+      if (!this.ctx) return;
+      this._tone({ freq: 1180, endFreq: 980, dur: 0.045, type: 'square', vol: 0.035 });
+    }
+
+    explosion(distance = 0) {
+      if (!this.ctx) return;
+      const k = M.clamp(1 - distance / 34, 0.3, 1);
+      this._noise({ dur: 0.68, vol: 0.85 * k, filter: 'lowpass', freq: 1500, endFreq: 75, attack: 0.002 });
+      this._noise({ dur: 0.12, vol: 0.4 * k, filter: 'bandpass', freq: 1900, q: 0.6 });
+      this._tone({ freq: 92, endFreq: 24, dur: 0.62, type: 'sine', vol: 0.65 * k });
+      this._tone({ freq: 160, endFreq: 45, dur: 0.25, type: 'triangle', vol: 0.28 * k });
     }
 
     reload(stage) {
@@ -3726,6 +3784,9 @@ kbd {
     sleeveBand: [0.25, 0.4, 0.45],
     lens: [0.22, 0.64, 0.83],
     ammo: [0.93, 0.73, 0.36],
+    blade: [0.68, 0.78, 0.84],
+    bladeHi: [0.86, 0.94, 0.98],
+    grenade: [0.18, 0.26, 0.19],
   };
   const part = (p, s, c, extras = {}) => Object.assign({ p, s, c }, extras);
 
@@ -3821,6 +3882,30 @@ kbd {
       x: 0.34, y: -0.21, z: -0.56, ry: 0.065, scale: 0.66,
       ads: { x: 0.12, y: -0.21, z: -0.56, ry: 0.025, scale: 0.68 },
     },
+  };
+
+  // 近战匕首：-Z 为刀尖方向。只在挥砍的约 0.36 秒内显示。
+  const KNIFE_MODEL = [
+    part([0, 0, -0.52], [0.055, 0.15, 0.72], WC.blade, { e: 0.06 }),
+    part([0, 0.052, -0.52], [0.024, 0.045, 0.7], WC.bladeHi, { e: 0.15 }),
+    part([0, 0, -0.9], [0.04, 0.09, 0.14], WC.blade, { e: 0.08 }),
+    part([0, -0.01, -0.98], [0.02, 0.035, 0.055], WC.bladeHi, { e: 0.3 }),
+    part([0, 0, -0.1], [0.17, 0.03, 0.085], WC.metalHi),
+    part([0, 0, 0.02], [0.065, 0.08, 0.22], WC.polyDark),
+    part([0, 0, 0.14], [0.078, 0.088, 0.045], WC.metalHi),
+    part([0, 0, 0.116], [0.082, 0.02, 0.022], WC.accent, { e: 0.35 }),
+    part([0, 0, 0.04], [0.069, 0.05, 0.13], WC.metal),
+    part([0, -0.085, 0.06], [0.14, 0.17, 0.15], WC.glove),
+    part([-0.14, -0.25, 0.22], [0.17, 0.18, 0.37], WC.sleeve, { rot: [-0.3, 0.35, 0.25] }),
+  ];
+
+  const MELEE = {
+    damage: 170, range: 2.9, arcDot: 0.35, cooldown: 0.52, duration: 0.36,
+    maxTargets: 2, knockback: 1.0, heavyKnockback: 0.3,
+  };
+  const GRENADE = {
+    startCount: 2, maxCount: 4, fuse: 1.65, radius: 5.2, damage: 195, minFactor: 0.42,
+    gravity: 12, speed: 14.5, upBoost: 3.7, cooldown: 0.78, throwAnim: 0.32,
   };
 
   const pad2 = (n) => String(Math.max(0, Math.floor(n))).padStart(2, '0');
@@ -3931,6 +4016,8 @@ kbd {
         touchJump: id('touch-jump'), touchCrouch: id('touch-crouch'),
         touchReload: id('touch-reload'), touchSwitch: id('touch-switch'),
         touchSlot: id('touch-slot'), touchAim: id('touch-aim'), touchFire: id('touch-fire'),
+        touchMelee: id('touch-melee'), touchGrenade: id('touch-grenade'),
+        touchGrenadeCount: id('touch-grenade-count'), grenadeCount: id('grenade-count'),
       };
       return d;
     }
@@ -4070,6 +4157,8 @@ kbd {
       });
 
       tap(d.touchReload, () => this.startReload());
+      tap(d.touchMelee, () => this.tryMelee());
+      tap(d.touchGrenade, () => this.tryGrenade());
       tap(d.touchSwitch, () => {
         this.switchWeapon((this.slot + 1) % WEAPONS.length);
         this.audio.ui();
@@ -4342,6 +4431,10 @@ kbd {
         this.switchWeapon(2);
       } else if (e.code === 'KeyQ') {
         this.switchWeapon(this.lastSlot);
+      } else if (e.code === 'KeyF') {
+        this.tryMelee();
+      } else if (e.code === 'KeyG') {
+        this.tryGrenade();
       } else if (e.code === 'KeyM') {
         this._toggleSound();
       }
@@ -4469,6 +4562,12 @@ kbd {
       this.reloadMid = false;
       this.switchTimer = 0;
       this.switchTotal = 0;
+      this.meleeCooldown = 0;
+      this.meleeTimer = 0;
+      this.grenadeCooldown = 0;
+      this.grenadeThrowTimer = 0;
+      this.grenades = GRENADE.startCount;
+      this.grenadeList = [];
       this.fireLatch = false;
       this.scoped = false;
       this.aimBlend = 0;
@@ -4511,6 +4610,8 @@ kbd {
       this.enemies = [];
       this.pickups = [];
       this.effects = [];
+      this._lastMeleeHits = 0;
+      this._lastBlastHits = 0;
       this.nextEnemyId = 1;
       this._clearBars();
       this._clearTransientDom();
@@ -4632,9 +4733,11 @@ kbd {
       this.wave = n;
       this.waveActive = true;
       this.intermission = 0;
-      const grunts = 4 + Math.ceil(n * 1.15);
-      const marksmen = n >= 2 ? 1 + Math.floor(n / 2) : 0;
-      const heavies = n >= 3 ? Math.floor(n / 3) : 0;
+      // 后期节奏：敌人总数、重装出现频率和增援间隔都比初版更温和，
+      // 再配合每波补 1 颗手雷，让中后期有喘息和清场手段。
+      const grunts = 5 + Math.ceil(n * 0.8);
+      const marksmen = n >= 2 ? 1 + Math.floor(n / 3) : 0;
+      const heavies = n >= 3 ? 1 + Math.floor((n - 3) / 5) : 0;
       const queue = [];
       for (let i = 0; i < grunts; i++) queue.push('grunt');
       for (let i = 0; i < marksmen; i++) queue.push('marksman');
@@ -4645,7 +4748,7 @@ kbd {
       for (let i = 0; i < heavies; i++) queue.push('heavy');
       this.spawnQueue = queue;
       this.waveTotal = queue.length;
-      this.maxActive = 6 + Math.min(2, Math.floor(n / 4));
+      this.maxActive = 6 + Math.min(1, Math.floor(n / 5));
       this.spawnTimer = n === 1 ? 2.1 : 1.35;
       this.waveDamage = 0;
       const sub = heavies > 0
@@ -4664,15 +4767,18 @@ kbd {
       this.score += bonus;
       this.audio.waveClear();
       const p = this.player;
-      p.health = Math.min(p.maxHealth, p.health + 12);
-      p.armor = Math.min(p.maxArmor, p.armor + 8);
+      p.health = Math.min(p.maxHealth, p.health + 15);
+      p.armor = Math.min(p.maxArmor, p.armor + 10);
+      const grenadeBefore = this.grenades;
+      this.grenades = Math.min(GRENADE.maxCount, this.grenades + 1);
+      const grenadeGain = this.grenades - grenadeBefore;
       for (let i = 0; i < WEAPONS.length; i++) {
         this.reserve[i] = Math.min(WEAPONS[i].maxReserve, this.reserve[i] + WEAPONS[i].reloadAdd);
       }
       this.intermission = 4.4;
       this._showBanner(
         `WAVE ${pad2(this.wave)} // SECURED`, '区域肃清',
-        `波次奖励 +${fmt(bonus)} · 生命 +12 · 弹药已补给`, 3.0
+        `波次奖励 +${fmt(bonus)} · 生命 +15 · 弹药补给${grenadeGain ? ' · 手雷 +1' : ''}`, 3.0
       );
       const feed = document.createElement('div');
       feed.className = 'feed-item wave-feed';
@@ -4697,7 +4803,8 @@ kbd {
     spawnEnemy(type, x, z) {
       const def = ENEMIES[type];
       if (!def) return null;
-      const hpScale = 1 + 0.1 * Math.max(0, this.wave - 1) + (type === 'heavy' ? Math.floor(Math.max(0, this.wave - 3) / 3) * 0.15 : 0);
+      const hpScale = 1 + 0.065 * Math.max(0, this.wave - 1) +
+        (type === 'heavy' ? Math.floor(Math.max(0, this.wave - 3) / 4) * 0.1 : 0);
       const e = {
         id: this.nextEnemyId++, type, def, x, z, footY: 0,
         yaw: Math.atan2(this.player.x - x, this.player.z - z),
@@ -4758,7 +4865,7 @@ kbd {
           const type = this.spawnQueue.shift();
           const pt = this._chooseSpawnPoint();
           this.spawnEnemy(type, pt.x, pt.z);
-          this.spawnTimer = M.clamp(1.12 - this.wave * 0.04, 0.62, 1.1);
+          this.spawnTimer = M.clamp(1.15 - this.wave * 0.03, 0.72, 1.1);
         }
       }
       const remain = this.spawnQueue.length + this.enemies.reduce((n, e) => n + (e.alive ? 1 : 0), 0);
@@ -4810,6 +4917,8 @@ kbd {
       this.cooldown = 0;
       this.switchTimer = w.switchTime;
       this.switchTotal = w.switchTime;
+      this.meleeTimer = 0;
+      this.grenadeThrowTimer = 0;
       this.scoped = false;
       this.bloom = 0;
       this.weaponKick = 0;
@@ -4911,6 +5020,10 @@ kbd {
       this.damageFlash = Math.max(0, this.damageFlash - dt * 2.6);
       this.scopeFlashT = Math.max(0, this.scopeFlashT - dt);
       this.switchTimer = Math.max(0, this.switchTimer - dt);
+      this.meleeCooldown = Math.max(0, this.meleeCooldown - dt);
+      this.meleeTimer = Math.max(0, this.meleeTimer - dt);
+      this.grenadeCooldown = Math.max(0, this.grenadeCooldown - dt);
+      this.grenadeThrowTimer = Math.max(0, this.grenadeThrowTimer - dt);
 
       if (this.reloading > 0) {
         const before = 1 - this.reloading / this.reloadTotal;
@@ -4959,6 +5072,7 @@ kbd {
 
     tryFire() {
       if (this.state !== 'playing' || this.switchTimer > 0 || this.reloading > 0 || this.cooldown > 0) return false;
+      this.meleeTimer = 0;
       const w = this.weapon();
       if (this.ammo[this.slot] <= 0) {
         this.audio.empty();
@@ -5017,6 +5131,190 @@ kbd {
       }
       this.audio.shoot(w.id);
       return true;
+    }
+
+    // ----------------------------------------------------------------
+    // 近战与手雷
+    // ----------------------------------------------------------------
+    tryMelee() {
+      if (this.state !== 'playing' || this.switchTimer > 0 || this.meleeCooldown > 0) return false;
+      this._refreshCamera();
+      const p = this.player;
+      if (this.scoped || this.aimHeld) {
+        this.aimHeld = false;
+        this.scoped = false;
+      }
+      this.meleeTimer = MELEE.duration;
+      this.meleeCooldown = MELEE.cooldown;
+      this.audio.melee();
+
+      // 以水平朝向为准做一个扇形判定，不要求玩家低头对准敌人的脚。
+      const fx = Math.sin(p.yaw), fz = -Math.cos(p.yaw);
+      const cam = this.camera;
+      const candidates = [];
+      for (const e of this.enemies) {
+        if (!e.alive) continue;
+        const dx = e.x - p.x, dz = e.z - p.z;
+        const dist = Math.hypot(dx, dz) || 0.001;
+        if (dist > MELEE.range + e.radius * 0.45) continue;
+        if ((dx * fx + dz * fz) / dist < MELEE.arcDot) continue;
+        const chestY = e.footY + 1.08 * e.scale;
+        if (!this._hasLOS(cam.eye[0], cam.eye[1], cam.eye[2], e.x, chestY, e.z)) continue;
+        candidates.push({ e, dist, dx, dz });
+      }
+      candidates.sort((a, b) => a.dist - b.dist);
+      const targets = candidates.slice(0, MELEE.maxTargets);
+      this._lastMeleeHits = targets.length;
+      for (const c of targets) {
+        const e = c.e;
+        if (!e.alive) continue;
+        const point = [e.x, e.footY + 1.15 * e.scale, e.z];
+        this._hitEnemy(e, 'body', point, { id: 'melee', damage: MELEE.damage, headMult: 1 });
+        if (e.alive) {
+          // 没砍死就把它推开并打断瞄准，给被近身的玩家一点喘息空间。
+          const push = e.type === 'heavy' ? MELEE.heavyKnockback : MELEE.knockback;
+          this._moveEnemy(e, (c.dx / c.dist) * push, (c.dz / c.dist) * push);
+          e.warmup = 0;
+          e.burstLeft = 0;
+          e.cooldown = Math.max(e.cooldown, 0.75);
+        }
+      }
+      return true;
+    }
+
+    tryGrenade() {
+      if (this.state !== 'playing' || this.grenadeCooldown > 0 || this.switchTimer > 0) return false;
+      if (this.grenades <= 0) {
+        this.audio.empty();
+        this.grenadeCooldown = 0.3;
+        this._showToast('手雷用完了 · 清空一波或捡橙色弹药箱会补给', 1.6);
+        return false;
+      }
+      this._refreshCamera();
+      const cam = this.camera;
+      const p = this.player;
+      this.grenades--;
+      this.grenadeCooldown = GRENADE.cooldown;
+      this.grenadeThrowTimer = GRENADE.throwAnim;
+      this.meleeTimer = 0;
+      if (this.scoped || this.aimHeld) {
+        this.aimHeld = false;
+        this.scoped = false;
+      }
+      const fx = Math.sin(p.yaw), fz = -Math.cos(p.yaw);
+      const aimUp = M.clamp(cam.forward[1], -0.5, 0.7);
+      const origin = [
+        cam.eye[0] + cam.forward[0] * 0.55 + cam.right[0] * 0.16 - cam.up[0] * 0.1,
+        cam.eye[1] + cam.forward[1] * 0.55 - cam.up[1] * 0.1,
+        cam.eye[2] + cam.forward[2] * 0.55 + cam.right[2] * 0.16 - cam.up[2] * 0.1,
+      ];
+      this.grenadeList.push({
+        pos: origin,
+        vel: [
+          fx * GRENADE.speed + p.vx * 0.3,
+          GRENADE.upBoost + aimUp * 4.0,
+          fz * GRENADE.speed + p.vz * 0.3,
+        ],
+        fuse: GRENADE.fuse,
+        tickAt: GRENADE.fuse - 0.55,
+        age: 0,
+        spin: M.rand(0, TAU),
+      });
+      this.audio.grenadeThrow();
+      return true;
+    }
+
+    _grenadeBlockedAt(x, y, z) {
+      const r = 0.12;
+      for (const box of this.world.colliders) {
+        if (x > box.minX - r && x < box.maxX + r &&
+            y > box.minY - 0.04 && y < box.maxY + r &&
+            z > box.minZ - r && z < box.maxZ + r) return true;
+      }
+      return false;
+    }
+
+    _updateGrenades(dt) {
+      if (!this.grenadeList.length) return;
+      const limit = this.world.bounds - 0.35;
+      for (let i = this.grenadeList.length - 1; i >= 0; i--) {
+        const g = this.grenadeList[i];
+        g.age += dt;
+        g.fuse -= dt;
+        if (g.fuse <= g.tickAt) {
+          g.tickAt -= 0.32;
+          this.audio.grenadeTick();
+        }
+        // 两个小步积分，避免低帧率时手雷一步穿过低墙。
+        const steps = 2, sdt = dt / steps;
+        for (let k = 0; k < steps; k++) {
+          if (g.pos[1] > 0.14 || g.vel[1] > 0) g.vel[1] -= GRENADE.gravity * sdt;
+          const nx = g.pos[0] + g.vel[0] * sdt;
+          if (nx < -limit || nx > limit || this._grenadeBlockedAt(nx, g.pos[1], g.pos[2])) {
+            g.vel[0] *= -0.44;
+          } else g.pos[0] = nx;
+          const nz = g.pos[2] + g.vel[2] * sdt;
+          if (nz < -limit || nz > limit || this._grenadeBlockedAt(g.pos[0], g.pos[1], nz)) {
+            g.vel[2] *= -0.44;
+          } else g.pos[2] = nz;
+          const ny = g.pos[1] + g.vel[1] * sdt;
+          if (ny <= 0.13) {
+            g.pos[1] = 0.13;
+            if (g.vel[1] < -0.5) g.vel[1] = -g.vel[1] * 0.34;
+            else g.vel[1] = 0;
+            g.vel[0] *= Math.exp(-2.6 * sdt);
+            g.vel[2] *= Math.exp(-2.6 * sdt);
+          } else if (this._grenadeBlockedAt(g.pos[0], ny, g.pos[2])) {
+            g.vel[1] *= -0.28;
+            g.vel[0] *= 0.65;
+            g.vel[2] *= 0.65;
+          } else g.pos[1] = ny;
+        }
+        g.spin += dt * 7.5;
+        if (g.pos[1] <= 0.14) {
+          g.vel[0] *= Math.exp(-1.4 * dt);
+          g.vel[2] *= Math.exp(-1.4 * dt);
+        }
+        if (g.fuse <= 0) {
+          this.grenadeList.splice(i, 1);
+          this._explodeGrenade(g);
+        }
+      }
+    }
+
+    _explodeGrenade(g) {
+      const pos = [g.pos[0], Math.max(g.pos[1], 0.18), g.pos[2]];
+      const radius = GRENADE.radius;
+      this._addGlow([pos[0], pos[1] + 0.3, pos[2]], 6.2, [1.0, 0.52, 0.2], 0.92, 0.42, 1.7);
+      this._addGlow([pos[0], pos[1] + 0.3, pos[2]], 2.8, [1.0, 0.9, 0.65], 1.0, 0.24, 1.0);
+      this._spawnSparks([pos[0], pos[1] + 0.15, pos[2]], [1.0, 0.55, 0.22], 24, 3.3);
+      this._spawnSparks([pos[0], pos[1] + 0.15, pos[2]], [1.0, 0.86, 0.55], 12, 2.3);
+      const playerDist = Math.hypot(pos[0] - this.player.x, pos[2] - this.player.z);
+      this.shake = Math.max(this.shake, M.clamp(0.55 * (1 - playerDist / 18), 0.04, 0.55));
+      this.audio.explosion(playerDist);
+
+      let hitCount = 0;
+      for (const e of this.enemies) {
+        if (!e.alive) continue;
+        const cy = e.footY + 1.05 * e.scale;
+        const reach = radius + e.radius * 0.5;
+        const d = Math.hypot(e.x - pos[0], cy - pos[1], e.z - pos[2]);
+        if (d > reach) continue;
+        if (!this._hasLOS(pos[0], pos[1] + 0.35, pos[2], e.x, cy, e.z)) continue;
+        const falloff = 1 - M.clamp(d / reach, 0, 1) * (1 - GRENADE.minFactor);
+        const dmg = Math.round(GRENADE.damage * falloff);
+        e.hp -= dmg;
+        e.hitFlash = 0.2;
+        e.barTimer = 1.5;
+        this.hitmarkerT = 0.24;
+        this.hitHead = false;
+        this._floatDamage([e.x, cy + 0.3, e.z], dmg, false, e.hp <= 0);
+        this._spawnSparks([e.x, cy, e.z], [1.0, 0.6, 0.25], 4, 1.7);
+        hitCount++;
+        if (e.hp <= 0) this._killEnemy(e, false, [e.x, cy, e.z], dmg);
+      }
+      this._lastBlastHits = hitCount;
+      if (hitCount > 0) this.audio.hit(false);
     }
 
     _castWorld(ox, oy, oz, dx, dy, dz, maxT = 90) {
@@ -5126,11 +5424,11 @@ kbd {
       // 掉落：重装必掉医疗包，普通敌人有概率掉落补给。
       if (e.type === 'heavy') {
         this._dropPickup(e.x + 0.6, e.z, 'health');
-        if (Math.random() < 0.65) this._dropPickup(e.x - 0.7, e.z + 0.35, 'ammo');
+        if (Math.random() < 0.7) this._dropPickup(e.x - 0.7, e.z + 0.35, 'ammo');
       } else {
         const roll = Math.random();
-        if (roll < 0.16) this._dropPickup(e.x + M.rand(-0.5, 0.5), e.z + M.rand(-0.5, 0.5), 'health');
-        else if (roll < 0.4) this._dropPickup(e.x + M.rand(-0.5, 0.5), e.z + M.rand(-0.5, 0.5), 'ammo');
+        if (roll < 0.2) this._dropPickup(e.x + M.rand(-0.5, 0.5), e.z + M.rand(-0.5, 0.5), 'health');
+        else if (roll < 0.48) this._dropPickup(e.x + M.rand(-0.5, 0.5), e.z + M.rand(-0.5, 0.5), 'ammo');
       }
     }
 
@@ -5247,7 +5545,7 @@ kbd {
       const nx = dx / dist, nz = dz / dist;
       const px = -nz, pz = nx;
       let mx = 0, mz = 0;
-      let wantSpeed = e.def.speed * (1 + Math.min(0.24, Math.max(0, this.wave - 1) * 0.026));
+      let wantSpeed = e.def.speed * (1 + Math.min(0.16, Math.max(0, this.wave - 1) * 0.018));
       let desiredSpeed = wantSpeed;
       const preferred = e.def.preferred;
 
@@ -5389,16 +5687,21 @@ kbd {
               continue;
             }
           } else {
-            let any = false;
+            let any = false, gotGrenade = false;
             for (let k = 0; k < WEAPONS.length; k++) {
               if (this.reserve[k] < WEAPONS[k].maxReserve) {
                 this.reserve[k] = Math.min(WEAPONS[k].maxReserve, this.reserve[k] + WEAPONS[k].reloadAdd);
                 any = true;
               }
             }
+            if (this.grenades < GRENADE.maxCount) {
+              this.grenades += 1;
+              any = true;
+              gotGrenade = true;
+            }
             if (any) {
               this.audio.pickup();
-              this._showToast('弹药补给完成 · 全武器备弹已补充', 1.4);
+              this._showToast(gotGrenade ? '弹药补给完成 · 全武器备弹已补充 · 手雷 +1' : '弹药补给完成 · 全武器备弹已补充', 1.6);
               this._addGlow([pk.x, 0.8, pk.z], 1.4, [1.0, 0.6, 0.25], 0.55, 0.2, 0.8);
               this.pickups.splice(i, 1);
               continue;
@@ -5672,6 +5975,15 @@ kbd {
       this._rect(parent, [0.235, 1.12, 0.23], [0.2, 0, 0], [0.07, 0.18, 0.08], gunDark);
     }
 
+    _drawGrenade(g) {
+      const parent = Mat4.compose(new Float32Array(16), g.pos, [g.spin * 1.4, g.spin, g.spin * 0.7], 1.32);
+      this._rect(parent, [0, 0, 0], null, [0.15, 0.2, 0.15], WC.grenade);
+      this._rect(parent, [0, 0.01, 0], null, [0.162, 0.045, 0.162], WC.accent, 0.45);
+      this._rect(parent, [0, 0.12, 0], null, [0.075, 0.06, 0.075], WC.metalHi);
+      this._rect(parent, [0, 0.1, 0.055], [0.3, 0, 0], [0.04, 0.14, 0.03], WC.metalHi);
+      this._rect(parent, [0, 0.17, -0.01], null, [0.075, 0.025, 0.075], WC.metal);
+    }
+
     _drawPickup(pk) {
       const bob = Math.sin(pk.age * 2.8 + pk.phase) * 0.075 + 0.52;
       const parent = Mat4.compose(new Float32Array(16), [pk.x, bob, pk.z], [0, pk.age * 2.2 + pk.phase, 0], 1);
@@ -5691,10 +6003,35 @@ kbd {
           this._rect(parent, [x, 0.215, 0], null, [0.07, 0.09, 0.07], WC.ammo, 0.1);
         }
         this._rect(parent, [-0.205, 0.0, 0], null, [0.04, 0.22, 0.28], accentOrange, 0.35);
+        // 弹药箱同时也是一颗手雷补给，箱子上放一枚小手雷作为提示。
+        this._rect(parent, [0.17, 0.06, 0.16], null, [0.09, 0.15, 0.09], WC.grenade);
+        this._rect(parent, [0.17, 0.14, 0.16], null, [0.1, 0.04, 0.1], WC.accent, 0.6);
+        this._rect(parent, [0.17, 0.2, 0.16], null, [0.045, 0.04, 0.045], WC.metalHi);
+      }
+    }
+
+    _drawMeleeView() {
+      const t = M.clamp(1 - this.meleeTimer / MELEE.duration, 0, 1);
+      const sweep = M.smoothstep(0.06, 0.58, t);
+      const follow = M.smoothstep(0.62, 1, t);
+      const arc = Math.sin(Math.PI * t);
+      const x = M.lerp(0.42, -0.12, sweep) + follow * 0.24;
+      const y = -0.24 + arc * 0.11 - follow * 0.04;
+      const z = -0.55 - arc * 0.1;
+      const ry = M.lerp(-0.95, 0.9, sweep) - follow * 0.25;
+      const rx = -0.42 + arc * 0.34;
+      const rz = M.lerp(-0.62, 0.5, sweep);
+      const parent = Mat4.compose(new Float32Array(16), [x, y, z], [rx, ry, rz], 0.78);
+      for (const it of KNIFE_MODEL) {
+        this._rect(parent, it.p, it.rot || null, it.s, it.c, it.e || 0);
       }
     }
 
     _drawWeapon() {
+      if (this.meleeTimer > 0) {
+        this._drawMeleeView();
+        return;
+      }
       const w = this.weapon();
       const pose = WEAPON_POSE[w.id];
       const model = WEAPON_MODELS[w.id];
@@ -5747,6 +6084,16 @@ kbd {
         magDrop = Math.sin(Math.PI * M.clamp((p - 0.08) / 0.68, 0, 1)) * 0.34;
       }
 
+      // 投掷手雷时枪口短暂压低
+      if (this.grenadeThrowTimer > 0) {
+        const q = 1 - M.clamp(this.grenadeThrowTimer / GRENADE.throwAnim, 0, 1);
+        const e = Math.sin(Math.PI * q);
+        y -= 0.15 * e;
+        x -= 0.055 * e;
+        rx -= 0.2 * e;
+        rz -= 0.22 * e;
+      }
+
       // 后坐力
       const kick = this.weaponKick;
       z += kick * 0.105;
@@ -5791,6 +6138,7 @@ kbd {
         r.beginSolid();
         for (const e of this.enemies) this._drawEnemy(e);
         for (const pk of this.pickups) this._drawPickup(pk);
+        for (const gn of this.grenadeList) this._drawGrenade(gn);
       }
       r.fxBegin();
       if (this.state !== 'menu') {
@@ -5809,6 +6157,12 @@ kbd {
             e.z + Math.cos(e.yaw) * 0.93 * s,
           ];
           r.fxGlow(pos, 0.25 + k * 0.52 * s, e.def.accent, 0.38 + k * 0.55);
+        }
+        for (const gn of this.grenadeList) {
+          const urgency = 1 - M.clamp(gn.fuse / GRENADE.fuse, 0, 1);
+          const blink = Math.sin(this.time * (12 + urgency * 26)) > 0 ? 1 : 0.2;
+          r.fxGlow([gn.pos[0], gn.pos[1] + 0.05, gn.pos[2]], 0.34 + blink * 0.34,
+            [1.0, 0.3, 0.13], 0.22 + blink * 0.55);
         }
         this._renderEffects();
       }
@@ -5898,6 +6252,8 @@ kbd {
       this._setText(d.weaponMode, w.modeText);
       this._setText(d.ammoMag, pad2(this.ammo[this.slot]));
       this._setText(d.ammoReserve, pad3(this.reserve[this.slot]));
+      this._setText(d.grenadeCount, '×' + this.grenades);
+      if (d.grenadeCount) d.grenadeCount.classList.toggle('empty', this.grenades <= 0);
       d.ammoMag.classList.toggle('low', this.ammo[this.slot] <= Math.max(1, Math.ceil(w.magSize * 0.25)));
       for (let i = 0; i < this.slotEls.length; i++) {
         const el = this.slotEls[i];
@@ -5931,6 +6287,10 @@ kbd {
         d.touchAim.classList.toggle('active', this.aimHeld);
         d.touchCrouch.classList.toggle('active', this.touchCrouch);
         d.touchFire.classList.toggle('pressed', this.firing);
+        d.touchMelee.classList.toggle('active', this.meleeTimer > 0);
+        d.touchGrenade.classList.toggle('active', this.grenadeThrowTimer > 0);
+        d.touchGrenade.classList.toggle('empty', this.grenades <= 0);
+        this._setText(d.touchGrenadeCount, String(this.grenades));
         this._setText(d.touchSlot, `${this.slot + 1}/${WEAPONS.length}`);
       }
 
@@ -5974,6 +6334,8 @@ kbd {
       this._updateEnemies(dt);
       if (this.state !== 'playing') return;
       this._updateWaves(dt);
+      if (this.state !== 'playing') return;
+      this._updateGrenades(dt);
       if (this.state !== 'playing') return;
       this._updatePickups(dt);
       this._updateEffects(dt);
@@ -6027,6 +6389,11 @@ kbd {
             sprinting: game.sprinting, moving: p.onGround,
             yaw: p.yaw, pitch: p.pitch, fov: game.fov, scoped: game.scoped,
             reloading: game.reloading, switchTimer: game.switchTimer,
+            meleeCooldown: game.meleeCooldown, meleeTimer: game.meleeTimer,
+            grenadeCooldown: game.grenadeCooldown, grenadeThrowTimer: game.grenadeThrowTimer,
+            grenades: game.grenades,
+            grenadeList: game.grenadeList.map((g) => ({ x: g.pos[0], y: g.pos[1], z: g.pos[2], fuse: g.fuse })),
+            lastMeleeHits: game._lastMeleeHits, lastBlastHits: game._lastBlastHits,
             slot: game.slot, weapon: game.weapon().id,
             ammo: game.ammo.slice(), reserve: game.reserve.slice(),
             score: game.score, kills: game.kills, headshots: game.headshots,
@@ -6075,6 +6442,20 @@ kbd {
           game.cooldown = 0; game.reloading = 0; game.switchTimer = 0;
           game._refreshCamera();
           return game.tryFire();
+        },
+        melee() {
+          game.switchTimer = 0; game.meleeCooldown = 0;
+          game._refreshCamera();
+          return game.tryMelee();
+        },
+        grenade() {
+          game.switchTimer = 0; game.grenadeCooldown = 0;
+          game._refreshCamera();
+          return game.tryGrenade();
+        },
+        setGrenades(count) {
+          game.grenades = M.clamp(Math.floor(Number(count) || 0), 0, GRENADE.maxCount);
+          return game.grenades;
         },
         aimAtEnemy(id, head = true) {
           const e = game.enemies.find((it) => it.id === id && it.alive);
